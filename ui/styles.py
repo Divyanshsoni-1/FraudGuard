@@ -212,15 +212,19 @@ p, label, span, li, .stMarkdown, [data-testid="stCaptionContainer"] {{
 }}
 
 /* Nav buttons inside top_navbar */
+.st-key-top_navbar [data-testid="stHorizontalBlock"] {{
+    gap: 0.45rem !important;
+}}
+
 .st-key-top_navbar .stButton button {{
     background: transparent !important;
     border: 1px solid transparent !important;
     color: #B4B4BD !important;
     border-radius: 10px !important;
-    font-size: 0.84rem !important;
+    font-size: 0.78rem !important;
     font-weight: 500 !important;
-    padding: 0.45rem 0.55rem !important;
-    min-height: 38px !important;
+    padding: 0.42rem 0.35rem !important;
+    min-height: 36px !important;
     white-space: nowrap !important;
     position: relative;
     transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, transform 0.2s ease !important;

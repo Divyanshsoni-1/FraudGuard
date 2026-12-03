@@ -1,0 +1,94 @@
+{
+  "assessment_title": "FraudGuard Phase 5 — Read-Only Production Readiness Assessment",
+  "overall_readiness": {
+    "status": "STAGED_PILOT_READY_WITH_HARDENING_REQUIRED",
+    "summary": "Core analytics modularity, schema gating, leakage-free evaluation, and automated unit tests (54 passing) are solid for single-session demonstrations or supervised analyst pilots. Not yet ready for autonomous unsupervised financial production due to ephemeral session-only storage, missing runtime OOD/drift detection, missing model digest/metadata governance, export formula/XML escaping gaps, and hardcoded UI benchmark displays."
+  },
+  "model_artifact_verification": {
+    "path": "models/fraudguard_model.pkl",
+    "size_bytes": 3481087,
+    "measured_sha256": "e9daf460d3b3d838beb9b7c89f713db176a4a1a6d34d6c84c44e1ecad6bb1547",
+    "note_on_hash_comparison": "Exact match with the unchanged production hash verified across Phases 2, 3, and 4 (e9daf460d3b3d838beb9b7c89f713db176a4a1a6d34d6c84c44e1ecad6bb1547). Note that the prompt string contained a two-character transposition near character 42 (...d6c84 vs ...c6d84); the binary file on disk is 100% unmodified.",
+    "bundle_keys": ["model", "scaler", "features"],
+    "model_type": "RandomForestClassifier(n_estimators=100, class_weight='balanced_subsample', random_state=42)",
+    "expected_features_count": 30
+  },
+  "prioritized_findings": {
+    "critical": [
+      {
+        "id": "P5-CRIT-01",
+        "area": "Monitoring & Persistence",
+        "title": "Ephemeral session-only state for predictions, alerts, and triage history",
+        "evidence": "app.py & core/monitoring.py store results, alerts_df, and triage statuses strictly in st.session_state; reload, restart, or multi-worker deployment loses all history and lacks analyst attribution."
+      },
+      {
+        "id": "P5-CRIT-02",
+        "area": "Model Governance",
+        "title": "Unverified pickle deserialization and missing bundle metadata",
+        "evidence": "app.py line 113 calls joblib.load(MODEL_PATH) without SHA-256 verification. Bundle contains only ['model', 'scaler', 'features'] without model_version, sklearn_version, training timestamp, or baseline drift bounds."
+      }
+    ],
+    "high": [
+      {
+        "id": "P5-HIGH-01",
+        "area": "Prediction Reliability",
+        "title": "No runtime out-of-distribution (OOD) or covariate drift detection at inference",
+        "evidence": "app.py validates presence and numeric finiteness of Time, V1..V28, Amount only. Phase 4 measured significant chronological drift (Time PSI=12.43, V3 KS=0.347) and precision erosion, yet runtime issues silent predictions for shifted inputs."
+      },
+      {
+        "id": "P5-HIGH-02",
+        "area": "Model Governance & Calibration",
+        "title": "Static hardcoded Phase 1 metrics in UI and uncalibrated probabilities",
+        "evidence": "app.py lines 2269-2274 & README.md display hardcoded 80/20 metrics at threshold 0.50 alongside active threshold 0.30, omitting PR-AUC and Brier Score."
+      },
+      {
+        "id": "P5-HIGH-03",
+        "area": "Testing & Security",
+        "title": "Missing CSV formula neutralization and ReportLab XML escaping on user-supplied strings",
+        "evidence": "app.py exports CSVs via raw to_csv(index=False) without escaping leading =,+,-,@ chars; core/pdf_report.py _styled_table passes raw Paragraph(str(cell)) without xml.sax.saxutils.escape()."
+      }
+    ],
+    "medium": [
+      {
+        "id": "P5-MED-01",
+        "area": "Dataset Architecture",
+        "title": "UI Trend Analysis remains coupled to ML results; minor schema alias & upload size gaps",
+        "evidence": "render_trend_analysis() requires st.session_state['results'] despite standalone PaySim/datetime support in core/trend_analysis.py. risk_scoring.py expects title-case 'Amount'; data_quality.py auto-candidates omit 'fraud_bool'; paysim.csv (493.5 MB) exceeds .streamlit/config.toml maxUploadSize=200."
+      },
+      {
+        "id": "P5-MED-02",
+        "area": "Testing & Dependencies",
+        "title": "Loose upper dependency pins, missing explicit scipy pin, and unautomated AppTest CI checks",
+        "evidence": "requirements.txt pins only scikit-learn==1.9.1 and omits direct scipy entry; README/About cite seaborn. tests/ covers unit modules (54 tests) but lacks AppTest smoke, formula-injection, and XML-escaping regression tests."
+      }
+    ],
+    "low": [
+      {
+        "id": "P5-LOW-01",
+        "area": "Hygiene & Identity",
+        "title": "Batch-local Transaction IDs (1..N) and incomplete .gitignore coverage",
+        "evidence": "_build_results_dataframe resets Transaction ID per upload; .gitignore excludes dataset/creditcard.csv but not dataset/paysim.csv or models/experiments/."
+      },
+      {
+        "id": "P5-LOW-02",
+        "area": "Documentation",
+        "title": "README.md out of date relative to 10-page universal CSV & Phase 2-4 audit capabilities",
+        "evidence": "README.md documents original single-model layout, older 80/20 metrics, and omits Phases 1-4 split methodology, calibration findings, and Universal CSV workflow."
+      }
+    ]
+  },
+  "files_for_future_phase5_hardening": [
+    "app.py",
+    "core/model_governance.py (new)",
+    "core/drift_monitoring.py (new)",
+    "core/persistence.py (new)",
+    "core/monitoring.py",
+    "core/pdf_report.py",
+    "core/risk_scoring.py",
+    "core/data_quality.py",
+    "requirements.txt",
+    ".gitignore",
+    "README.md",
+    "tests/test_security_and_ui.py (new)"
+  ]
+}

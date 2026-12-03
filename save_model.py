@@ -1,63 +1,61 @@
+"""Guarded training & serialization script (protected against accidental overwrite).
 
-import pandas as pd
+Uses the leakage-free 60/20/20 stratified split methodology (training scaler + estimator
+only on the 60% training fold). Refuses to overwrite an existing production artifact
+at models/fraudguard_model.pkl unless '--overwrite-model' is explicitly passed on CLI.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+import sys
+
 import joblib
-import os
-
-from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
+import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 
-# Load dataset
-data = pd.read_csv("dataset/creditcard.csv")
+from core.model_evaluation import DEFAULT_RANDOM_STATE, build_stratified_splits
 
-# Separate features and target
-X = data.drop("Class", axis=1)
-y = data["Class"]
+MODEL_PATH = Path("models/fraudguard_model.pkl")
 
-# Split dataset
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y,
-    test_size=0.2,
-    random_state=42,
-    stratify=y
-)
 
-# Scale Time and Amount
-scaler = StandardScaler()
+def main() -> None:
+    """Train and optionally serialize model only when explicitly permitted."""
+    if MODEL_PATH.exists() and "--overwrite-model" not in sys.argv:
+        raise RuntimeError(
+            f"Refusing to overwrite protected production artifact '{MODEL_PATH}'. "
+            "Pass '--overwrite-model' explicitly only when intentionally replacing the model."
+        )
 
-X_train = X_train.copy()
-X_test = X_test.copy()
+    data = pd.read_csv("dataset/creditcard.csv")
+    splits = build_stratified_splits(
+        data,
+        target_col="Class",
+        train_ratio=0.60,
+        val_ratio=0.20,
+        test_ratio=0.20,
+        random_state=DEFAULT_RANDOM_STATE,
+    )
 
-X_train[["Time", "Amount"]] = scaler.fit_transform(
-    X_train[["Time", "Amount"]]
-)
+    model = RandomForestClassifier(
+        n_estimators=100,
+        class_weight="balanced_subsample",
+        random_state=DEFAULT_RANDOM_STATE,
+        n_jobs=-1,
+    )
+    model.fit(splits["X_train"], splits["y_train"])
 
-X_test[["Time", "Amount"]] = scaler.transform(
-    X_test[["Time", "Amount"]]
-)
+    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
+    joblib.dump(
+        {
+            "model": model,
+            "scaler": splits["scaler"],
+            "features": splits["features"],
+        },
+        MODEL_PATH,
+    )
+    print(f"Model saved to {MODEL_PATH}")
 
-# Train Random Forest
-model = RandomForestClassifier(
-    n_estimators=100,
-    class_weight="balanced_subsample",
-    random_state=42,
-    n_jobs=-1
-)
 
-model.fit(X_train, y_train)
-
-# Create models folder
-os.makedirs("models", exist_ok=True)
-
-# Save model and scaler
-joblib.dump(
-    {
-        "model": model,
-        "scaler": scaler,
-        "features": X.columns.tolist()
-    },
-    "models/fraudguard_model.pkl"
-)
-
-print("Model trained and saved successfully!")
-print("Location: models/fraudguard_model.pkl")
+if __name__ == "__main__":
+    main()

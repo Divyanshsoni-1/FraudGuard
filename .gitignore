@@ -3,7 +3,17 @@ __pycache__/
 *.pyc
 .streamlit/secrets.toml
 .env
+.env.*
+*.log
+.pytest_cache/
 .vscode/
 .DS_Store
 Thumbs.db
 dataset/creditcard.csv
+dataset/paysim.csv
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3

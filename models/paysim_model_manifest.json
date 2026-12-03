@@ -1,0 +1,448 @@
+{
+  "model_id": "FraudGuard PaySim Detector",
+  "model_version": "1.0.0",
+  "pipeline_id": "paysim",
+  "artifact_filename": "paysim_fraud_model.pkl",
+  "sha256": "ea67fec834a3b2d9f61354b672bb7974b95a8b503ea3793bfe59433d963459ca",
+  "artifact_size_bytes": 158371,
+  "artifact_modified_utc": "2026-12-03T12:29:35.639538+00:00",
+  "manifest_created_at": "2026-12-03T12:29:35.652272+00:00",
+  "model_type": "HistGradientBoostingClassifier",
+  "model_params": {
+    "categorical_features": "from_dtype",
+    "class_weight": "balanced",
+    "early_stopping": "auto",
+    "interaction_cst": null,
+    "l2_regularization": 0.0,
+    "learning_rate": 0.08,
+    "loss": "log_loss",
+    "max_bins": 255,
+    "max_depth": 8,
+    "max_features": 1.0,
+    "max_iter": 120,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 20,
+    "monotonic_cst": null,
+    "n_iter_no_change": 10,
+    "random_state": 42,
+    "scoring": "loss",
+    "tol": 1e-07,
+    "validation_fraction": 0.1,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "scikit_learn_version": "1.9.1",
+  "feature_count": 18,
+  "features": [
+    "step",
+    "amount",
+    "log_amount",
+    "oldbalanceOrg",
+    "newbalanceOrig",
+    "oldbalanceDest",
+    "newbalanceDest",
+    "orig_balance_diff",
+    "dest_balance_diff",
+    "orig_error_balance",
+    "dest_error_balance",
+    "orig_emptied_flag",
+    "amount_to_oldbalanceOrg_ratio",
+    "type_CASH_IN",
+    "type_CASH_OUT",
+    "type_DEBIT",
+    "type_PAYMENT",
+    "type_TRANSFER"
+  ],
+  "raw_required_columns": [
+    "step",
+    "type",
+    "amount",
+    "oldbalanceOrg",
+    "newbalanceOrig",
+    "oldbalanceDest",
+    "newbalanceDest"
+  ],
+  "scaler": {
+    "type": "None (Tree-Native)",
+    "engineered_features": true
+  },
+  "default_threshold": 0.3,
+  "training_reference_profile": {
+    "status": "verified_training_only",
+    "source_split": "Chronological PaySim training split (step <= 400)",
+    "sample_count": 5787030,
+    "normal_count": 5782553,
+    "fraud_count": 4477,
+    "feature_quantiles": {
+      "step": {
+        "min": 1.0,
+        "q01": 9.0,
+        "q05": 15.0,
+        "q25": 140.0,
+        "q50": 228.0,
+        "q75": 308.0,
+        "q95": 380.0,
+        "q99": 399.0,
+        "max": 400.0,
+        "mean": 216.730172,
+        "std": 115.709228
+      },
+      "amount": {
+        "min": 0.0,
+        "q01": 454.220001,
+        "q05": 2248.274524,
+        "q25": 13522.564697,
+        "q50": 75630.339844,
+        "q75": 209945.761719,
+        "q95": 520995.334375,
+        "q99": 1621796.87125,
+        "max": 92445520.0,
+        "mean": 181350.211963,
+        "std": 619137.628646
+      },
+      "oldbalanceOrg": {
+        "min": 0.0,
+        "q01": 0.0,
+        "q05": 0.0,
+        "q25": 0.0,
+        "q50": 13809.0,
+        "q75": 107254.0,
+        "q95": 5891417.675,
+        "q99": 16400301.48,
+        "max": 44892192.0,
+        "mean": 844711.390546,
+        "std": 2931695.397156
+      },
+      "newbalanceOrig": {
+        "min": 0.0,
+        "q01": 0.0,
+        "q05": 0.0,
+        "q25": 0.0,
+        "q50": 0.0,
+        "q75": 144753.347656,
+        "q95": 6053448.675,
+        "q99": 16556165.21,
+        "max": 43686616.0,
+        "mean": 866678.705402,
+        "std": 2968482.681319
+      },
+      "oldbalanceDest": {
+        "min": 0.0,
+        "q01": 0.0,
+        "q05": 0.0,
+        "q25": 0.0,
+        "q50": 136152.109375,
+        "q75": 947948.6875,
+        "q95": 5107723.875,
+        "q99": 12197274.44,
+        "max": 355553408.0,
+        "mean": 1092353.06613,
+        "std": 3324612.812626
+      },
+      "newbalanceDest": {
+        "min": 0.0,
+        "q01": 0.0,
+        "q05": 0.0,
+        "q25": 0.0,
+        "q50": 219134.648438,
+        "q75": 1120367.53125,
+        "q95": 5482527.225,
+        "q99": 12975437.89,
+        "max": 356015904.0,
+        "mean": 1220161.111849,
+        "std": 3624477.344032
+      }
+    }
+  },
+  "evaluation_summary": {
+    "split_methodology": "Chronological PaySim step splits: train step <= 400 (100% of 4,477 frauds + deterministic 7.78% normal sample weighted 12.85x; reference quantiles computed across all 5,787,030 train rows), full validation 401..550 (378,989 rows, 1,588 frauds), untouched holdout step > 550 (196,601 rows, 2,148 frauds).",
+    "random_state": 42,
+    "excluded_leakage_columns": [
+      "nameOrig",
+      "nameDest",
+      "isFlaggedFraud",
+      "isFraud"
+    ],
+    "validation_model_comparison": {
+      "logistic_regression_baseline": {
+        "threshold": 0.9,
+        "accuracy": 0.997501,
+        "precision": 0.662114,
+        "recall": 0.824307,
+        "f1": 0.734362,
+        "roc_auc": 0.996738,
+        "pr_auc": 0.832921,
+        "confusion_matrix": [
+          [
+            376733,
+            668
+          ],
+          [
+            279,
+            1309
+          ]
+        ],
+        "tn": 376733,
+        "fp": 668,
+        "fn": 279,
+        "tp": 1309
+      },
+      "random_forest": {
+        "threshold": 0.3,
+        "accuracy": 0.999995,
+        "precision": 0.998742,
+        "recall": 1.0,
+        "f1": 0.999371,
+        "roc_auc": 1.0,
+        "pr_auc": 0.999998,
+        "confusion_matrix": [
+          [
+            377399,
+            2
+          ],
+          [
+            0,
+            1588
+          ]
+        ],
+        "tn": 377399,
+        "fp": 2,
+        "fn": 0,
+        "tp": 1588
+      },
+      "hist_gradient_boosting": {
+        "threshold": 0.3,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "confusion_matrix": [
+          [
+            377401,
+            0
+          ],
+          [
+            0,
+            1588
+          ]
+        ],
+        "tn": 377401,
+        "fp": 0,
+        "fn": 0,
+        "tp": 1588
+      }
+    },
+    "validation_threshold_sweep": [
+      {
+        "threshold": 0.3,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "confusion_matrix": [
+          [
+            377401,
+            0
+          ],
+          [
+            0,
+            1588
+          ]
+        ],
+        "tn": 377401,
+        "fp": 0,
+        "fn": 0,
+        "tp": 1588
+      },
+      {
+        "threshold": 0.5,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "confusion_matrix": [
+          [
+            377401,
+            0
+          ],
+          [
+            0,
+            1588
+          ]
+        ],
+        "tn": 377401,
+        "fp": 0,
+        "fn": 0,
+        "tp": 1588
+      },
+      {
+        "threshold": 0.65,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "confusion_matrix": [
+          [
+            377401,
+            0
+          ],
+          [
+            0,
+            1588
+          ]
+        ],
+        "tn": 377401,
+        "fp": 0,
+        "fn": 0,
+        "tp": 1588
+      },
+      {
+        "threshold": 0.75,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "confusion_matrix": [
+          [
+            377401,
+            0
+          ],
+          [
+            0,
+            1588
+          ]
+        ],
+        "tn": 377401,
+        "fp": 0,
+        "fn": 0,
+        "tp": 1588
+      },
+      {
+        "threshold": 0.85,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "confusion_matrix": [
+          [
+            377401,
+            0
+          ],
+          [
+            0,
+            1588
+          ]
+        ],
+        "tn": 377401,
+        "fp": 0,
+        "fn": 0,
+        "tp": 1588
+      },
+      {
+        "threshold": 0.9,
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "confusion_matrix": [
+          [
+            377401,
+            0
+          ],
+          [
+            0,
+            1588
+          ]
+        ],
+        "tn": 377401,
+        "fp": 0,
+        "fn": 0,
+        "tp": 1588
+      }
+    ],
+    "selected_threshold": 0.3,
+    "selected_validation_metrics": {
+      "threshold": 0.3,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "confusion_matrix": [
+        [
+          377401,
+          0
+        ],
+        [
+          0,
+          1588
+        ]
+      ],
+      "tn": 377401,
+      "fp": 0,
+      "fn": 0,
+      "tp": 1588
+    },
+    "untouched_test_metrics": {
+      "threshold": 0.3,
+      "accuracy": 0.99999,
+      "precision": 1.0,
+      "recall": 0.999069,
+      "f1": 0.999534,
+      "roc_auc": 1.0,
+      "pr_auc": 0.999977,
+      "confusion_matrix": [
+        [
+          194453,
+          0
+        ],
+        [
+          2,
+          2146
+        ]
+      ],
+      "tn": 194453,
+      "fp": 0,
+      "fn": 2,
+      "tp": 2146
+    },
+    "untouched_test_metrics_at_050": {
+      "threshold": 0.5,
+      "accuracy": 0.99999,
+      "precision": 1.0,
+      "recall": 0.999069,
+      "f1": 0.999534,
+      "roc_auc": 1.0,
+      "pr_auc": 0.999977,
+      "confusion_matrix": [
+        [
+          194453,
+          0
+        ],
+        [
+          2,
+          2146
+        ]
+      ],
+      "tn": 194453,
+      "fp": 0,
+      "fn": 2,
+      "tp": 2146
+    }
+  }
+}
