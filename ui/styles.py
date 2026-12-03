@@ -130,22 +130,27 @@ html, body, .stApp {{
 }}
 
 [data-testid="stHeader"] {{
-    background: rgba(5, 5, 7, 0.78) !important;
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-    height: 2.85rem !important;
+    background: transparent !important;
+    border-bottom: none !important;
+    height: 2.25rem !important;
+    min-height: 0 !important;
 }}
 
 [data-testid="stMainBlockContainer"],
 .stMainBlockContainer,
-section[data-testid="stMain"] .block-container,
-section[data-testid="stMain"] > div {{
+section[data-testid="stMain"] .block-container {{
     max-width: 1320px !important;
     width: 100% !important;
-    padding-top: 2.35rem !important;
+    padding-top: 1.0rem !important;
     padding-left: 2.25rem !important;
     padding-right: 2.25rem !important;
-    padding-bottom: 2.5rem !important;
+    padding-bottom: 2.0rem !important;
+}}
+
+[data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"] > [data-testid="stElementContainer"]:has([data-testid="stMarkdownContainer"] > style) {{
+    display: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }}
 
 [data-testid="stSidebar"] {{
@@ -153,8 +158,15 @@ section[data-testid="stMain"] > div {{
     border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
 }}
 
+[data-testid="stSidebarHeader"] {{
+    height: 2.1rem !important;
+    min-height: 0 !important;
+    padding: 0.45rem 0.9rem 0 !important;
+    margin-bottom: 0 !important;
+}}
+
 [data-testid="stSidebar"] [data-testid="stSidebarContent"] {{
-    padding-top: 1.15rem !important;
+    padding-top: 0.25rem !important;
 }}
 
 .fg-sidebar-brand {{
@@ -171,14 +183,17 @@ section[data-testid="stMain"] > div {{
 }}
 
 [data-testid="stSidebarNav"] {{
-    padding-top: 0.35rem !important;
-    padding-bottom: 0.35rem !important;
+    padding-top: 0.1rem !important;
+    padding-bottom: 0.25rem !important;
 }}
 
+[data-testid="stSidebarNav"] ul,
 [data-testid="stSidebarNavItems"] {{
     display: flex !important;
     flex-direction: column !important;
     gap: 0.22rem !important;
+    padding-top: 0 !important;
+    margin-top: 0 !important;
 }}
 
 [data-testid="stSidebarNavLink"] {{
@@ -389,34 +404,34 @@ p, label, span, li, .stMarkdown, [data-testid="stCaptionContainer"] {{
     box-shadow: 0 4px 16px rgba(225, 29, 72, 0.20) !important;
 }}
 
-/* ---------- FRAMED HERO CARD (VEXOR-INSPIRED) ---------- */
+/* ---------- FRAMED HERO CARD (OBSIDIAN FINTECH SAAS) ---------- */
 .st-key-hero_frame {{
     position: relative;
     overflow: hidden;
-    border-radius: 24px;
+    border-radius: 22px;
     background: #07070A;
-    border: 1px solid rgba(255, 90, 95, 0.25);
-    padding: clamp(2.1rem, 4.5vw, 3.8rem) clamp(1.5rem, 4vw, 3.4rem);
-    margin-bottom: 1.5rem;
+    border: 1px solid rgba(255, 90, 95, 0.24);
+    padding: clamp(1.2rem, 2.0vw, 1.75rem) clamp(1.5rem, 3.2vw, 2.5rem);
+    margin-bottom: 0.85rem;
     box-shadow:
-        0 24px 70px rgba(0, 0, 0, 0.72),
+        0 20px 56px rgba(0, 0, 0, 0.70),
         inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    animation: fgHeroEnter 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: fgHeroEnter 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
 }}
 
-/* Animated coral/crimson smoke backdrop layer */
+/* Subtle coral/crimson atmospheric glow layer */
 .st-key-hero_frame::before {{
     content: "";
     position: absolute;
     inset: -14%;
     z-index: 0;
     background:
-        radial-gradient(circle at 74% 52%, rgba(255, 90, 95, 0.34), transparent 46%),
-        radial-gradient(circle at 38% 76%, rgba(225, 29, 72, 0.28), transparent 48%),
+        radial-gradient(circle at 76% 48%, rgba(255, 90, 95, 0.30), transparent 46%),
+        radial-gradient(circle at 38% 76%, rgba(225, 29, 72, 0.24), transparent 48%),
         {smoke_bg_css}
         radial-gradient(circle at 50% 50%, #12060A 0%, #050507 100%);
-    filter: saturate(1.18) contrast(1.06);
-    animation: fgSmokeDrift 22s ease-in-out infinite alternate;
+    filter: saturate(1.12) contrast(1.04);
+    animation: fgSmokeDrift 24s ease-in-out infinite alternate;
     pointer-events: none;
 }}
 
@@ -427,8 +442,8 @@ p, label, span, li, .stMarkdown, [data-testid="stCaptionContainer"] {{
     inset: 0;
     z-index: 1;
     background:
-        linear-gradient(115deg, rgba(5, 5, 7, 0.90) 0%, rgba(5, 5, 7, 0.68) 52%, rgba(12, 6, 9, 0.48) 100%),
-        linear-gradient(180deg, rgba(5, 5, 7, 0.22) 0%, rgba(5, 5, 7, 0.75) 100%);
+        linear-gradient(115deg, rgba(5, 5, 7, 0.92) 0%, rgba(5, 5, 7, 0.72) 54%, rgba(12, 6, 9, 0.50) 100%),
+        linear-gradient(180deg, rgba(5, 5, 7, 0.22) 0%, rgba(5, 5, 7, 0.78) 100%);
     pointer-events: none;
 }}
 
@@ -437,66 +452,104 @@ p, label, span, li, .stMarkdown, [data-testid="stCaptionContainer"] {{
     z-index: 2;
 }}
 
-.fg-hero-pill {{
+.fg-hero-wordmark {{
+    display: inline-block;
+    font-family: 'Syne', 'Syne ExtraBold', 'Bahnschrift', 'Avenir Next', 'Montserrat', 'DIN Alternate', 'SF Pro Display', system-ui, -apple-system, sans-serif;
+    font-size: clamp(2.35rem, 4.3vw, 3.35rem);
+    font-weight: 800;
+    line-height: 0.96;
+    letter-spacing: -0.045em;
+    text-transform: uppercase;
+    margin: 0 0 0.5rem 0;
+    background: linear-gradient(102deg, #FF5A5F 0%, #FB7185 48%, #EC4899 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}}
+
+.fg-hero-pill,
+.fg-hero-brand {{
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.34rem 0.85rem;
+    padding: 0.26rem 0.75rem;
     border-radius: 999px;
-    background: rgba(255, 90, 95, 0.12);
-    border: 1px solid rgba(255, 90, 95, 0.34);
+    background: rgba(255, 90, 95, 0.10);
+    border: 1px solid rgba(255, 90, 95, 0.30);
     color: #FDA4AF;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 0.74rem;
-    letter-spacing: 0.06em;
+    font-size: 0.70rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
-    margin-bottom: 1.1rem;
-    animation: fgHeadlineRise 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+    margin-bottom: 0.75rem;
 }}
 
 .fg-hero-dot {{
-    width: 7px;
-    height: 7px;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
     background: #FF5A5F;
     box-shadow: 0 0 8px rgba(255, 90, 95, 0.7);
 }}
 
 .fg-hero-title {{
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(2.1rem, 4.6vw, 3.65rem);
+    font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif !important;
+    font-size: clamp(1.65rem, 2.8vw, 2.25rem);
     font-weight: 700;
-    line-height: 1.07;
-    letter-spacing: -0.035em;
-    color: #FFFFFF;
-    margin: 0 0 0.95rem 0;
-    max-width: 760px;
-    animation: fgHeadlineRise 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+    line-height: 1.14;
+    letter-spacing: -0.025em;
+    color: #FAFAFA !important;
+    margin: 0 0 0.35rem 0;
+    max-width: 740px;
 }}
 
 .fg-hero-title span {{
-    background: linear-gradient(120deg, #FFFFFF 20%, #FDA4AF 68%, #FF5A5F 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: #FAFAFA;
+}}
+
+.fg-hero-tagline {{
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.02rem, 1.55vw, 1.22rem);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: #F4F4F5;
+    margin: 0 0 0.45rem 0;
+    line-height: 1.35;
 }}
 
 .fg-hero-sub {{
-    font-size: clamp(1rem, 1.5vw, 1.15rem);
-    line-height: 1.62;
+    font-size: clamp(0.94rem, 1.3vw, 1.03rem);
+    line-height: 1.56;
+    color: #C8C8D2;
+    max-width: 640px;
+    margin: 0 0 0.85rem 0;
+}}
+
+.fg-hero-microcopy {{
+    font-family: 'Inter', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
     color: #D4D4D8;
-    max-width: 650px;
-    margin: 0 0 1.45rem 0;
-    animation: fgHeadlineRise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.24s both;
+    letter-spacing: 0.01em;
+    margin: 0.5rem 0 0.2rem 0;
+}}
+
+.fg-hero-note {{
+    font-size: 0.76rem;
+    line-height: 1.45;
+    color: #9CA3AF;
+    margin: 0;
 }}
 
 .fg-hero-meta {{
     display: flex;
     flex-wrap: wrap;
-    gap: 0.85rem 1.5rem;
-    margin-top: 1.15rem;
-    font-size: 0.82rem;
+    gap: 0.6rem 1.4rem;
+    margin-top: 0.7rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.79rem;
     color: #A1A1AA;
-    animation: fgHeadlineRise 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both;
 }}
 
 .fg-hero-meta span {{
@@ -511,9 +564,11 @@ p, label, span, li, .stMarkdown, [data-testid="stCaptionContainer"] {{
     color: #FFFFFF !important;
     border: 1px solid rgba(255, 255, 255, 0.22) !important;
     border-radius: 12px !important;
-    padding: 0.72rem 1.55rem !important;
+    padding: 0.72rem 1.7rem !important;
     font-weight: 600 !important;
     font-size: 0.95rem !important;
+    white-space: nowrap !important;
+    min-width: fit-content !important;
     box-shadow: 0 8px 24px rgba(225, 29, 72, 0.34) !important;
     transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease !important;
 }}
@@ -634,7 +689,7 @@ p, label, span, li, .stMarkdown, [data-testid="stCaptionContainer"] {{
 
 /* Section headers */
 .fg-section-head {{
-    margin: 0.25rem 0 1rem 0;
+    margin: 0.15rem 0 0.75rem 0;
     animation: fgHeadlineRise 0.5s ease both;
 }}
 
@@ -860,7 +915,10 @@ hr {{
 
 /* ---------- RESPONSIVE BREAKPOINTS ---------- */
 @media (max-width: 1024px) {{
-    [data-testid="stMainBlockContainer"] {{
+    [data-testid="stMainBlockContainer"],
+    .stMainBlockContainer,
+    section[data-testid="stMain"] .block-container {{
+        padding-top: 2.35rem !important;
         padding-left: 1.1rem !important;
         padding-right: 1.1rem !important;
     }}
@@ -888,8 +946,8 @@ hr {{
 @media (max-width: 640px) {{
     [data-testid="stMainBlockContainer"],
     .stMainBlockContainer,
-    section[data-testid="stMain"] .block-container,
-    section[data-testid="stMain"] > div {{
+    section[data-testid="stMain"] .block-container {{
+        padding-top: 2.35rem !important;
         padding-left: 0.75rem !important;
         padding-right: 0.75rem !important;
     }}
@@ -898,7 +956,7 @@ hr {{
     }}
     .st-key-hero_frame {{
         border-radius: 18px;
-        padding: 1.65rem 1.15rem;
+        padding: 1.25rem 1.05rem;
     }}
 }}
 </style>

@@ -48,7 +48,7 @@ except Exception:
 init_session_state(
     default_pipeline_id=DEFAULT_PIPELINE_ID,
     default_threshold=get_default_threshold(),
-    default_page="Analyse Transactions",
+    default_page="Dashboard",
     restore_fn=restore_persisted_history_if_needed,
 )
 
@@ -63,7 +63,7 @@ pages = [
         title=spec["title"],
         icon=spec["icon"],
         url_path=spec["url_path"],
-        default=(spec["title"] == "Analyse Transactions"),
+        default=(spec["title"] == "Dashboard"),
     )
     for spec in PAGE_SPECS
 ]

@@ -2,7 +2,7 @@
 
 **FraudGuard** is a deployment-hardened, analyst-assisted transaction screening and universal CSV diagnostics platform built with Streamlit, Scikit-learn, Pandas, SHAP, ReportLab, and SQLite.
 
-Opening directly on **Analyse Transactions**, FraudGuard lets users upload a structured CSV once, automatically assesses data quality on any tabular CSV, and silently routes compatible financial schemas through cryptographically verified internal fraud screening engines.
+Opening on **Dashboard** with a direct workflow into **Analyse Transactions**, FraudGuard lets users upload a structured CSV once, automatically assesses data quality on any tabular CSV, and silently routes compatible financial schemas through cryptographically verified internal fraud screening engines.
 
 > **Important Scope & Responsible-Use Notice:** FraudGuard is an analyst decision-support application. It **cannot** predict fraud for arbitrary unrelated CSV schemas, and its outputs must never be used as standalone financial authorization or regulatory certification.
 
@@ -24,8 +24,8 @@ Opening directly on **Analyse Transactions**, FraudGuard lets users upload a str
 ## 2. Architecture Overview
 
 - **Entrypoint (`app.py`)**: Verifies default model integrity on startup and registers 8 independent sidebar pages via `st.navigation()` + `st.Page()`:
-  1. `Dashboard` (`views/dashboard.py`)
-  2. `Analyse Transactions` (`views/analyse_transactions.py` — default opening page)
+  1. `Dashboard` (`views/dashboard.py` — default opening page)
+  2. `Analyse Transactions` (`views/analyse_transactions.py` — centralized CSV upload & screening workflow)
   3. `Data Quality` (`views/data_quality.py`)
   4. `Analytics` (`views/analytics.py`)
   5. `Transaction History` (`views/transaction_history.py`)
@@ -91,7 +91,7 @@ pip check
 
 ## 4. CSV Upload, Automatic Routing & Unsupported Files
 
-1. Open FraudGuard (**Analyse Transactions** opens automatically).
+1. Open FraudGuard (**Dashboard** opens by default) and click **Analyse Transactions** to begin.
 2. Upload one `.csv` file (up to **`25 MB` / `100,000` rows** in default cloud/ephemeral mode, or up to **`200 MB` / `500,000` rows** in local single-user mode). Oversized files, binary files, malformed CSVs, blank headers, or duplicate headers fail fast with clear error messages and zero silent truncation.
 3. **Compatible Transaction Schemas (Automated Routing):**
    - **Schema A (`30` numeric fields):** `Time`, anonymized components `V1`–`V28`, and `Amount`.
@@ -184,7 +184,7 @@ python -c "from ui.runtime import verify_all_internal_engines; print(verify_all_
 ```
 
 After deploying to Community Cloud, verify:
-1. Clean startup lands on **Analyse Transactions** with collapsible sidebar listing all 8 pages.
+1. Clean startup lands on **Dashboard** with a clear welcome message, empty state, and CTA to **Analyse Transactions**, plus collapsible sidebar listing all 8 pages.
 2. Single CSV uploader enforces configured limit (`25 MB` / `100,000` rows) and rejects malformed/oversized CSVs cleanly.
 3. Compatible 30-feature (`test_transactions.csv`) and 7-input (`test_paysim_transactions.csv`) schemas auto-route without user model selection, and unrelated CSVs (`dataset/WA_Fn-UseC_-Telco-Customer-Churn.csv`) run Universal Data Quality only.
 4. `Dashboard`, `Data Quality`, `Analytics`, `Transaction History` (Ephemeral notice), `Model Insights`, `Reports` (PDF + CSV downloads), and `Settings` (`Restricted Ephemeral Mode` + `Internal Engine Integrity: Verified`) all operate cleanly across independent visitor tabs without cross-session leakage.

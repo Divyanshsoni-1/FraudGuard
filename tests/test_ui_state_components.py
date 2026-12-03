@@ -39,14 +39,35 @@ class TestUiStateAndComponents(unittest.TestCase):
             ],
         )
 
-        # Phase 7F: Default landing page is Analyse Transactions and app.py uses sidebar navigation exclusively
+        # Phase 10A: Default landing page is Dashboard and app.py uses sidebar navigation exclusively
         defaults = ui_state.build_session_defaults()
-        self.assertEqual(defaults["active_page"], "Analyse Transactions")
+        self.assertEqual(defaults["active_page"], "Dashboard")
         root = Path(__file__).resolve().parent.parent
         app_src = (root / "app.py").read_text(encoding="utf-8")
-        self.assertIn('default=(spec["title"] == "Analyse Transactions")', app_src)
+        self.assertIn('default=(spec["title"] == "Dashboard")', app_src)
         self.assertIn('st.navigation(pages, position="sidebar")', app_src)
         self.assertNotIn("render_navbar(", app_src)
+
+        # Phase 10B + 10C: Refined Dashboard hero/wordmark/overview/empty-state invariants
+        dash_src = (root / "views" / "dashboard.py").read_text(encoding="utf-8")
+        self.assertIn("fg-hero-wordmark", dash_src)
+        self.assertNotIn("fg-hero-brand", dash_src)
+        self.assertIn("FRAUDGUARD", dash_src)
+        self.assertIn("Intelligent Fraud Detection", dash_src)
+        self.assertIn("Smarter Detection. Safer Transactions.", dash_src)
+        self.assertIn(
+            "Analyze transaction data, uncover data quality issues and identify potential fraud risks through intelligent automated screening.",
+            dash_src,
+        )
+        self.assertIn("Automated data diagnostics &middot; Intelligent fraud risk screening", dash_src)
+        self.assertIn("Fraud prediction is available only for compatible transaction datasets.", dash_src)
+        self.assertIn("DASHBOARD OVERVIEW", dash_src)
+        self.assertIn("Ready to Screen Transactions", dash_src)
+        self.assertNotIn("Real-time", dash_src)
+        self.assertNotIn("hero_model_btn", dash_src)
+        self.assertNotIn("hero_reports_btn", dash_src)
+        self.assertNotIn("empty_goto_analyse", dash_src)
+        self.assertNotIn("Decision Threshold:", dash_src)
 
     def test_public_ui_contains_no_dataset_or_model_selector_leaks(self) -> None:
         root = Path(__file__).resolve().parent.parent

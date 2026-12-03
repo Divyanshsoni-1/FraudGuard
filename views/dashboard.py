@@ -34,6 +34,7 @@ def render() -> None:
     threshold = float(st.session_state["threshold"])
     alerts_df = st.session_state.get("alerts_df")
     alert_count = int(len(alerts_df)) if alerts_df is not None and not alerts_df.empty else 0
+    alert_meta_display = f"{alert_count:,}" if results is not None and not results.empty else "Not Run"
     pub_status = get_public_status_summary()
     limits = get_upload_limits()
 
@@ -53,35 +54,30 @@ def render() -> None:
 
         st.markdown(
             """
-            <div class="fg-hero-pill">
-                <span class="fg-hero-dot"></span>
-                Universal CSV Diagnostics &amp; Automated Fraud Screening
-            </div>
+            <div class="fg-hero-wordmark">FRAUDGUARD</div>
             <h1 class="fg-hero-title"><span>Intelligent Fraud Detection</span></h1>
+            <p class="fg-hero-tagline">Smarter Detection. Safer Transactions.</p>
             <p class="fg-hero-sub">
-                Upload any transaction or tabular CSV. FraudGuard inspects data quality automatically and activates governed fraud screening whenever your schema is compatible.
+                Analyze transaction data, uncover data quality issues and identify potential fraud risks through intelligent automated screening.
             </p>
             """,
             unsafe_allow_html=True,
         )
 
-        cta_cols = st.columns([1.85, 1.55, 1.4, 1.2])
-        with cta_cols[0]:
-            if st.button("Analyse Transactions  →", key="hero_cta_btn", type="primary", width="stretch"):
-                switch_to_page("Analyse Transactions")
-        with cta_cols[1]:
-            if st.button("Model Insights", key="hero_model_btn", type="secondary", width="stretch"):
-                switch_to_page("Model Insights")
-        with cta_cols[2]:
-            if st.button("Reports", key="hero_reports_btn", type="secondary", width="stretch"):
-                switch_to_page("Reports")
+        if st.button("Analyse Transactions →", key="hero_cta_btn", type="primary", width="content"):
+            switch_to_page("Analyse Transactions")
 
         st.markdown(
             f"""
+            <p class="fg-hero-microcopy">
+                Automated data diagnostics &middot; Intelligent fraud risk screening
+            </p>
+            <p class="fg-hero-note">
+                Fraud prediction is available only for compatible transaction datasets.
+            </p>
             <div class="fg-hero-meta">
                 <div>Status: <span>{html.escape(pub_status['screening_status'])}</span></div>
-                <div>Decision Threshold: <span>{pub_status['active_threshold']:.2f}</span></div>
-                <div>Active Alerts: <span>{alert_count:,}</span></div>
+                <div>Active Alerts: <span>{html.escape(alert_meta_display)}</span></div>
                 <div>CSV Limit: <span>{limits['max_mb']:.0f} MB / {limits['max_rows']:,} rows</span></div>
             </div>
             """,
@@ -89,9 +85,9 @@ def render() -> None:
         )
 
     render_section_header(
-        "Live Telemetry",
+        "DASHBOARD OVERVIEW",
         "Transaction Monitoring Dashboard",
-        "Real-time operational metrics computed directly from your uploaded dataset and active analysis state.",
+        "Summary metrics, risk tiers, and screening distributions for your active session dataset.",
     )
     ctx = render_active_dataset_banner()
 
@@ -215,15 +211,10 @@ def render() -> None:
         render_empty_state_card(
             "Ready to Screen Transactions",
             [
-                "No transaction dataset has been uploaded or restored yet.",
-                "Upload your CSV file in <strong>Analyse Transactions</strong> to inspect its data quality, evaluate missingness and outliers, and identify target class distributions.",
-                "When your uploaded dataset matches a verified screening schema, FraudGuard automatically activates fraud probability scoring, composite risk classification, runtime drift alerts, SHAP explanations, and PDF reporting.",
+                "No dataset has been uploaded in this session yet.",
+                "Use <strong>Analyse Transactions</strong> above or in the sidebar to upload a CSV and begin screening or data quality inspection.",
             ],
-            muted_footer_html="Universal data quality inspection works cleanly on arbitrary structured CSVs; fraud prediction requires a compatible transaction schema.",
-            cta_label="Upload CSV & Start Analysis  →",
-            cta_key="empty_goto_analyse",
-            on_cta_click=switch_to_page,
-            cta_args=("Analyse Transactions",),
+            muted_footer_html="Fraud predictions and risk metrics appear here only after a compatible CSV batch is analysed.",
         )
 
 

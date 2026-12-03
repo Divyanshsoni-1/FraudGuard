@@ -17,7 +17,7 @@ def build_session_defaults(
     *,
     default_pipeline_id: str = DEFAULT_PIPELINE_ID,
     default_threshold: float = 0.30,
-    default_page: str = "Analyse Transactions",
+    default_page: str = "Dashboard",
 ) -> dict[str, Any]:
     """Return the canonical initial session-state dictionary for FraudGuard."""
     return {
@@ -59,7 +59,7 @@ def init_session_state(
     *,
     default_pipeline_id: str = DEFAULT_PIPELINE_ID,
     default_threshold: float = 0.30,
-    default_page: str = "Analyse Transactions",
+    default_page: str = "Dashboard",
     restore_fn: Callable[[], None] | None = None,
 ) -> None:
     """Safely initialize missing session-state keys without overwriting active user state."""
