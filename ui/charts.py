@@ -123,7 +123,7 @@ def build_probability_chart(results: pd.DataFrame, threshold: float) -> go.Figur
 def build_feature_importance_chart(
     features: list[str], importances, top_n: int = 15
 ) -> go.Figure:
-    """Create a horizontal bar chart of top Random Forest feature importances."""
+    """Create a horizontal bar chart of top screening model feature importances."""
     df = (
         pd.DataFrame({"Feature": features, "Importance": importances})
         .sort_values("Importance", ascending=False)

@@ -191,11 +191,18 @@ def build_report_preview_summary(
 
     alert_kpis = compute_monitoring_kpis(results_df, alerts_df)
 
+    default_scope = (
+        "Automated Fraud Screening Pipeline"
+        if has_tx
+        else "Universal Data Quality Inspection"
+    )
+
     return {
         "dataset_filename": dataset_filename or "Not specified",
-        "dataset_type_label": dataset_type_label or "Fraud Detection Pipeline",
+        "dataset_type_label": dataset_type_label or default_scope,
         "threshold": float(threshold),
         "has_transactions": has_tx,
+        "is_universal_only": not has_tx,
         "total_transactions": total_tx,
         "fraud_count": fraud_cnt,
         "normal_count": normal_cnt,
@@ -530,6 +537,7 @@ def generate_pdf_report(
         dataset_filename=dataset_filename,
         global_shap=global_shap,
         model_eval=model_eval,
+        dataset_type_label=dataset_type_label,
     )
 
     st_map = _styles()
@@ -574,14 +582,33 @@ def generate_pdf_report(
     )
     story.append(Spacer(1, 0.6 * inch))
 
-    cover_meta_rows = [
-        ["Generated At", ts_str],
-        ["Dataset Filename", preview["dataset_filename"]],
-        ["Analysed Transactions", f"{preview['total_transactions']:,}"],
-        ["Predicted Fraud Cases", f"{preview['fraud_count']:,} ({preview['fraud_percentage']:.2f}%)"],
-        ["Active Threshold", f"{threshold:.2f} ({threshold * 100:.0f}%)"],
-        ["Included Sections", ", ".join(valid_sections)],
-    ]
+    if has_tx:
+        cover_meta_rows = [
+            ["Generated At", ts_str],
+            ["Analysis Scope", preview["dataset_type_label"]],
+            ["Dataset Filename", preview["dataset_filename"]],
+            ["Analysed Transactions", f"{preview['total_transactions']:,}"],
+            ["Predicted Fraud Cases", f"{preview['fraud_count']:,} ({preview['fraud_percentage']:.2f}%)"],
+            ["Active Threshold", f"{threshold:.2f} ({threshold * 100:.0f}%)"],
+            ["Included Sections", ", ".join(valid_sections)],
+        ]
+    else:
+        dq_rows_cnt = int(dq_report.get("total_rows", 0)) if dq_report else 0
+        dq_cols_cnt = int(dq_report.get("total_columns", 0)) if dq_report else 0
+        dq_score_txt = (
+            f"{float(dq_report['data_quality_score']):.2f} / 100"
+            if dq_report and dq_report.get("data_quality_score") is not None
+            else "Unavailable"
+        )
+        cover_meta_rows = [
+            ["Generated At", ts_str],
+            ["Analysis Scope", preview["dataset_type_label"]],
+            ["Dataset Filename", preview["dataset_filename"]],
+            ["Inspected Records", f"{dq_rows_cnt:,} rows · {dq_cols_cnt:,} columns"],
+            ["Data Quality Score", dq_score_txt],
+            ["Fraud Screening", "Not Applied (Universal Diagnostics Only)"],
+            ["Included Sections", ", ".join(valid_sections)],
+        ]
     cover_tbl = Table(
         [
             [
@@ -632,7 +659,7 @@ def generate_pdf_report(
                 _styled_table(
                     ["Metric", "Value", "Metric", "Value"],
                     [
-                        ["Report Generation Time", ts_str, "Pipeline Scope", escape_pdf_text(dataset_type_label or "Fraud Detection Pipeline")],
+                        ["Report Generation Time", ts_str, "Analysis Scope", preview["dataset_type_label"]],
                         *exec_rows[1:],
                     ],
                     [1.85 * inch, 1.78 * inch, 1.85 * inch, portrait_w - 5.48 * inch],
@@ -648,10 +675,41 @@ def generate_pdf_report(
                 )
             )
         else:
+            dq_rows_cnt = int(dq_report.get("total_rows", 0)) if dq_report else 0
+            dq_cols_cnt = int(dq_report.get("total_columns", 0)) if dq_report else 0
+            dq_score_txt = (
+                f"{float(dq_report['data_quality_score']):.2f} / 100"
+                if dq_report and dq_report.get("data_quality_score") is not None
+                else "Unavailable"
+            )
+            dq_missing_txt = (
+                f"{int(dq_report.get('total_missing_cells', 0)):,} ({float(dq_report.get('overall_missing_percentage', 0.0)):.2f}%)"
+                if dq_report
+                else "N/A"
+            )
+            dq_dup_txt = (
+                f"{int(dq_report.get('duplicate_rows', 0)):,} ({float(dq_report.get('duplicate_percentage', 0.0)):.2f}%)"
+                if dq_report
+                else "N/A"
+            )
+            story.append(
+                _styled_table(
+                    ["Metric", "Value", "Metric", "Value"],
+                    [
+                        ["Report Generation Time", ts_str, "Analysis Scope", preview["dataset_type_label"]],
+                        ["Dataset Filename", preview["dataset_filename"], "Fraud Screening Status", "Not Applied (Diagnostics Only)"],
+                        ["Inspected Rows / Columns", f"{dq_rows_cnt:,} / {dq_cols_cnt:,}", "Data Quality Score", dq_score_txt],
+                        ["Missing Cells", dq_missing_txt, "Duplicate Rows", dq_dup_txt],
+                    ],
+                    [1.85 * inch, 1.78 * inch, 1.85 * inch, portrait_w - 5.48 * inch],
+                    st_map,
+                )
+            )
+            story.append(Spacer(1, 8))
             story.append(
                 Paragraph(
-                    "No transaction batch predictions have been executed in this session. "
-                    "Only available Data Quality diagnostics are included.",
+                    "Universal Data Quality inspection completed. No automated fraud screening predictions or synthetic risk scores "
+                    "were generated because this dataset does not match a verified fraud screening schema.",
                     st_map["body"],
                 )
             )
@@ -1016,31 +1074,41 @@ def generate_pdf_report(
     if "Model Performance" in valid_sections:
         story.append(_section_banner("Model Performance & Pipeline Specification", st_map, portrait_w))
         story.append(Spacer(1, 8))
-        info = model_info or {}
-        spec_rows = [
-            ["Model Class", str(info.get("model_type", "RandomForestClassifier")), "Estimators", str(info.get("n_estimators", "N/A"))],
-            ["Input Features", str(info.get("n_features", "N/A")), "Active Threshold", f"{threshold:.2f}"],
-        ]
-        story.append(_styled_table(["Specification", "Value", "Specification", "Value"], spec_rows, [1.85 * inch, 1.78 * inch, 1.85 * inch, portrait_w - 5.48 * inch], st_map))
-        story.append(Spacer(1, 8))
-
-        if model_eval is None:
+        if not has_tx:
             story.append(
                 Paragraph(
-                    "Live Model Performance Evaluation Metrics Unavailable: No binary ground-truth target column "
-                    "(with both normal and fraud classes) was present in the analysed dataset, and FraudGuard does not "
-                    "substitute hardcoded benchmark values into generated reports.",
+                    "Model Performance & Screening Specifications Unavailable: No fraud screening model was applied to "
+                    "this dataset (Universal Data Quality inspection mode only). Fraud predictions and performance claims "
+                    "are omitted cleanly.",
                     st_map["body"],
                 )
             )
         else:
-            eval_rows = [
-                ["Evaluation Target Column", str(model_eval["target_column"]), "Evaluated Samples", f"{model_eval['sample_count']:,}"],
-                ["Accuracy", f"{model_eval['accuracy_pct']:.2f}%", "Precision (Fraud)", f"{model_eval['precision_pct']:.2f}%"],
-                ["Recall (Fraud)", f"{model_eval['recall_pct']:.2f}%", "F1-Score (Fraud)", f"{model_eval['f1_pct']:.2f}%"],
-                ["ROC-AUC", f"{model_eval['roc_auc_pct']:.2f}%", "Confusion Matrix [TN, FP / FN, TP]", str(model_eval["confusion_matrix"])],
+            info = model_info or {}
+            spec_rows = [
+                ["Model Class", str(info.get("model_type", "Verified Tree-Based Classifier")), "Complexity Units", str(info.get("n_estimators", "N/A"))],
+                ["Input Features", str(info.get("n_features", "N/A")), "Active Threshold", f"{threshold:.2f}"],
             ]
-            story.append(_styled_table(["Evaluation Metric", "Measured Value", "Evaluation Metric", "Measured Value"], eval_rows, [2.0 * inch, 1.63 * inch, 2.0 * inch, portrait_w - 5.63 * inch], st_map))
+            story.append(_styled_table(["Specification", "Value", "Specification", "Value"], spec_rows, [1.85 * inch, 1.78 * inch, 1.85 * inch, portrait_w - 5.48 * inch], st_map))
+            story.append(Spacer(1, 8))
+
+            if model_eval is None:
+                story.append(
+                    Paragraph(
+                        "Live Model Performance Evaluation Metrics Unavailable: No binary ground-truth target column "
+                        "(with both normal and fraud classes) was present in the analysed dataset, and FraudGuard does not "
+                        "substitute reference benchmark numbers into live batch reports.",
+                        st_map["body"],
+                    )
+                )
+            else:
+                eval_rows = [
+                    ["Evaluation Target Column", str(model_eval["target_column"]), "Evaluated Samples", f"{model_eval['sample_count']:,}"],
+                    ["Accuracy", f"{model_eval['accuracy_pct']:.2f}%", "Precision (Fraud)", f"{model_eval['precision_pct']:.2f}%"],
+                    ["Recall (Fraud)", f"{model_eval['recall_pct']:.2f}%", "F1-Score (Fraud)", f"{model_eval['f1_pct']:.2f}%"],
+                    ["ROC-AUC", f"{model_eval['roc_auc_pct']:.2f}%", "Confusion Matrix [TN, FP / FN, TP]", str(model_eval["confusion_matrix"])],
+                ]
+                story.append(_styled_table(["Evaluation Metric", "Measured Value", "Evaluation Metric", "Measured Value"], eval_rows, [2.0 * inch, 1.63 * inch, 2.0 * inch, portrait_w - 5.63 * inch], st_map))
 
     doc.build(
         story,

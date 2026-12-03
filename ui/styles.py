@@ -140,17 +140,154 @@ html, body, .stApp {{
 .stMainBlockContainer,
 section[data-testid="stMain"] .block-container,
 section[data-testid="stMain"] > div {{
-    max-width: 1360px !important;
+    max-width: 1320px !important;
     width: 100% !important;
-    padding-top: 4.2rem !important;
-    padding-left: 2rem !important;
-    padding-right: 2rem !important;
-    padding-bottom: 2.75rem !important;
+    padding-top: 2.35rem !important;
+    padding-left: 2.25rem !important;
+    padding-right: 2.25rem !important;
+    padding-bottom: 2.5rem !important;
 }}
 
 [data-testid="stSidebar"] {{
-    background: #08080C !important;
-    border-right: 1px solid rgba(255, 255, 255, 0.07) !important;
+    background: linear-gradient(180deg, #09090E 0%, #06060A 100%) !important;
+    border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+}}
+
+[data-testid="stSidebar"] [data-testid="stSidebarContent"] {{
+    padding-top: 1.15rem !important;
+}}
+
+.fg-sidebar-brand {{
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.2rem 0.25rem 0.35rem 0.25rem;
+}}
+
+.fg-sidebar-sub {{
+    font-size: 0.72rem;
+    color: #A1A1AA;
+    letter-spacing: 0.02em;
+}}
+
+[data-testid="stSidebarNav"] {{
+    padding-top: 0.35rem !important;
+    padding-bottom: 0.35rem !important;
+}}
+
+[data-testid="stSidebarNavItems"] {{
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.22rem !important;
+}}
+
+[data-testid="stSidebarNavLink"] {{
+    border-radius: 10px !important;
+    padding: 0.52rem 0.75rem !important;
+    border: 1px solid transparent !important;
+    color: #CBD5E1 !important;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease !important;
+}}
+
+[data-testid="stSidebarNavLink"] span,
+[data-testid="stSidebarNavLink"] p {{
+    color: inherit !important;
+    font-size: 0.89rem !important;
+    font-weight: 500 !important;
+}}
+
+[data-testid="stSidebarNavLink"]:hover {{
+    background: rgba(255, 255, 255, 0.05) !important;
+    border-color: rgba(255, 90, 95, 0.24) !important;
+    color: #FFFFFF !important;
+}}
+
+[data-testid="stSidebarNavLink"][aria-current="page"] {{
+    background: linear-gradient(90deg, rgba(255, 90, 95, 0.18) 0%, rgba(225, 29, 72, 0.10) 100%) !important;
+    border: 1px solid rgba(255, 90, 95, 0.42) !important;
+    border-left: 3px solid #FF5A5F !important;
+    color: #FFFFFF !important;
+}}
+
+[data-testid="stSidebarNavLink"][aria-current="page"] span,
+[data-testid="stSidebarNavLink"][aria-current="page"] p {{
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+}}
+
+.fg-sidebar-status {{
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 0.75rem 0.85rem;
+}}
+
+.fg-sidebar-kicker {{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #FF5A5F;
+    margin-bottom: 0.2rem;
+}}
+
+.fg-sidebar-active {{
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #FFFFFF;
+    margin-bottom: 0.35rem;
+}}
+
+.fg-sidebar-meta {{
+    font-size: 0.75rem;
+    color: #A1A1AA;
+    line-height: 1.45;
+}}
+
+/* Landing Page Focused Typography & Upload Meta */
+.fg-landing-head {{
+    padding: 0.5rem 0 1.15rem 0;
+}}
+
+.fg-landing-kicker {{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.73rem;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: #FF5A5F;
+    margin-bottom: 0.45rem;
+}}
+
+.fg-landing-title {{
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.85rem, 3vw, 2.45rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: #FFFFFF;
+    margin: 0 0 0.55rem 0;
+    line-height: 1.14;
+}}
+
+.fg-landing-desc {{
+    color: #B4B4BD;
+    font-size: 0.98rem;
+    line-height: 1.6;
+    margin: 0;
+    max-width: 660px;
+}}
+
+.fg-upload-meta {{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem 1.4rem;
+    margin: 0.75rem 0 1.1rem 0;
+    font-size: 0.80rem;
+    color: #A1A1AA;
+}}
+
+.fg-upload-meta span {{
+    color: #E4E4E7;
+    font-weight: 500;
 }}
 
 /* Hide built-in footer clutter */
@@ -671,51 +808,35 @@ hr {{
     font-weight: 600;
 }}
 
-/* ---------- MINIMAL VEXOR-INSPIRED FOOTER ---------- */
+/* ---------- MINIMAL FOOTER ---------- */
 .st-key-fg_footer {{
-    margin-top: 2.75rem;
-    padding-top: 1.5rem;
+    margin-top: 2.5rem;
+    padding-top: 1.15rem;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
+}}
+
+.fg-footer-row {{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.25rem;
 }}
 
 .fg-footer-brand {{
     font-family: 'Space Grotesk', sans-serif;
-    font-size: 1.15rem;
+    font-size: 0.95rem;
     font-weight: 700;
     color: #FFFFFF;
-    margin-bottom: 0.25rem;
 }}
 
 .fg-footer-tagline {{
-    font-size: 0.88rem;
+    font-size: 0.82rem;
     color: #A1A1AA;
 }}
 
-.st-key-fg_footer .stButton button {{
-    background: transparent !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    color: #E4E4E7 !important;
-    font-size: 0.82rem !important;
-    font-weight: 500 !important;
-    padding: 0.42rem 0.65rem !important;
-    white-space: nowrap !important;
-    box-shadow: none !important;
-}}
-
-.st-key-fg_footer .stButton button * {{
-    color: inherit !important;
-    white-space: nowrap !important;
-}}
-
-.st-key-fg_footer .stButton button:hover {{
-    color: #FF5A5F !important;
-    border-color: rgba(255, 90, 95, 0.35) !important;
-    background: rgba(255, 90, 95, 0.06) !important;
-}}
-
 .fg-footer-copy {{
-    margin-top: 1rem;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     color: #71717A;
 }}
 

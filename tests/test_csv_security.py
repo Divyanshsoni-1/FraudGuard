@@ -97,9 +97,12 @@ class TestCsvFormulaSecurity(unittest.TestCase):
         self.assertEqual(float(parsed.loc[0, "Amount"]), -10.0)
 
     def test_app_csv_exports_use_safe_csv_serializer(self) -> None:
-        app_source = (BASE_DIR / "app.py").read_text(encoding="utf-8")
-        self.assertIn("dataframe_to_safe_csv_bytes", app_source)
-        self.assertNotIn(".to_csv(", app_source)
+        runtime_files = [BASE_DIR / "app.py"]
+        runtime_files.extend(sorted((BASE_DIR / "views").glob("*.py")))
+        runtime_files.extend(sorted((BASE_DIR / "ui").glob("*.py")))
+        combined_src = "\n".join(p.read_text(encoding="utf-8") for p in runtime_files)
+        self.assertIn("dataframe_to_safe_csv_bytes", combined_src)
+        self.assertNotIn(".to_csv(", combined_src)
 
 
 if __name__ == "__main__":

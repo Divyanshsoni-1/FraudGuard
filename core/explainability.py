@@ -31,9 +31,9 @@ def is_shap_available() -> bool:
 
 
 def _describe_feature_truthfully(feature_name: str) -> str:
-    """Return an honest, non-fabricated human label for model features."""
+    """Return an honest, non-fabricated, dataset-agnostic human label for model features."""
     if feature_name in PAYSIM_FEATURE_DESCRIPTIONS:
-        return PAYSIM_FEATURE_DESCRIPTIONS[feature_name]
+        return PAYSIM_FEATURE_DESCRIPTIONS[feature_name].replace("PaySim ", "")
     if feature_name.startswith("V") and feature_name[1:].isdigit():
         idx = int(feature_name[1:])
         if 1 <= idx <= 28:

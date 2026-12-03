@@ -6,6 +6,7 @@ import joblib
 import pandas as pd
 
 from core.data_quality import analyze_data_quality
+from core.dataset_registry import load_pipeline_artifacts, score_batch_with_pipeline
 from core.explainability import compute_global_shap, explain_transaction_shap
 from core.monitoring import sync_alerts_with_results
 from core.pdf_report import (
@@ -218,6 +219,121 @@ class TestPdfReport(unittest.TestCase):
             threshold=0.3,
             dataset_filename='evil_<batch>&"2026".csv',
             selected_sections=REPORT_SECTIONS,
+        )
+        self.assertTrue(pdf_bytes.startswith(b"%PDF-1."))
+        self.assertIn(b"%%EOF", pdf_bytes[-256:])
+        self.assertGreater(len(pdf_bytes), 5000)
+
+    def test_universal_only_pdf_without_fraud_predictions(self) -> None:
+        universal_df = pd.DataFrame(
+            {
+                "customerID": [f"CUST-{i}" for i in range(1, 21)],
+                "tenure": [i * 2 for i in range(1, 21)],
+                "MonthlyCharges": [29.5 + i for i in range(20)],
+                "Churn": ["Yes" if i % 4 == 0 else "No" for i in range(20)],
+            }
+        )
+        dq = analyze_data_quality(universal_df)
+        preview = build_report_preview_summary(
+            results_df=None,
+            dq_report=dq,
+            alerts_df=None,
+            threshold=0.30,
+            dataset_filename="universal_churn.csv",
+        )
+        self.assertTrue(preview["is_universal_only"])
+        self.assertEqual(preview["dataset_type_label"], "Universal Data Quality Inspection")
+        self.assertFalse(preview["has_transactions"])
+        self.assertEqual(preview["data_quality_score"], dq["data_quality_score"])
+
+        pdf_bytes = generate_pdf_report(
+            results_df=None,
+            dq_report=dq,
+            alerts_df=None,
+            global_shap=None,
+            local_shap=None,
+            model_info={"dataset_pipeline": "Universal Data Quality Inspection"},
+            model_eval=None,
+            threshold=0.30,
+            dataset_filename="universal_churn.csv",
+            selected_sections=REPORT_SECTIONS,
+            dataset_type_label="Universal Data Quality Inspection",
+        )
+        self.assertTrue(pdf_bytes.startswith(b"%PDF-1."))
+        self.assertIn(b"%%EOF", pdf_bytes[-256:])
+        self.assertGreater(len(pdf_bytes), 3000)
+
+    def test_second_pipeline_pdf_generation_and_neutral_metadata(self) -> None:
+        ps_bundle, _, ps_spec = load_pipeline_artifacts("paysim")
+        ps_df = pd.DataFrame(
+            [
+                {
+                    "step": 10 + i,
+                    "type": "TRANSFER" if i % 2 == 0 else "CASH_OUT",
+                    "amount": 5000.0 + i * 250.0,
+                    "oldbalanceOrg": 5000.0 + i * 250.0,
+                    "newbalanceOrig": 0.0,
+                    "oldbalanceDest": 0.0,
+                    "newbalanceDest": 5000.0 + i * 250.0,
+                }
+                for i in range(15)
+            ]
+        )
+        probs, _ = score_batch_with_pipeline(ps_df, ps_bundle, ps_spec)
+        risk_df = score_transactions(
+            ps_df,
+            probs,
+            expected_features=list(ps_spec.model_features),
+        )
+        res_df = ps_df.copy()
+        res_df.insert(0, "Transaction ID", range(1, len(ps_df) + 1))
+        res_df["Prediction"] = ["Fraud" if p >= 0.30 else "Normal" for p in probs]
+        res_df["Fraud Probability (%)"] = (probs * 100).round(2)
+        res_df["Risk Level"] = res_df["Fraud Probability (%)"].apply(
+            lambda x: "High" if x >= 75 else "Medium" if x >= 30 else "Low"
+        )
+        for col in risk_df.columns:
+            res_df[col] = risk_df[col].to_numpy()
+
+        dq = analyze_data_quality(ps_df)
+        alerts = sync_alerts_with_results(res_df)
+        g_shap = compute_global_shap(
+            ps_df,
+            ps_bundle["model"],
+            ps_bundle.get("scaler"),
+            ps_bundle["features"],
+            max_samples=15,
+            feature_transform=ps_spec.preprocess_fn,
+        )
+        l_shap = explain_transaction_shap(
+            ps_df.iloc[[0]],
+            ps_bundle["model"],
+            ps_bundle.get("scaler"),
+            ps_bundle["features"],
+            precomputed_shap_vector=g_shap["shap_matrix"][0],
+            precomputed_transformed_row=g_shap["transformed_inputs"].iloc[0],
+            base_value=g_shap["base_value"],
+            feature_transform=ps_spec.preprocess_fn,
+        )
+
+        pdf_bytes = generate_pdf_report(
+            results_df=res_df,
+            dq_report=dq,
+            alerts_df=alerts,
+            global_shap=g_shap,
+            local_shap=l_shap,
+            selected_tx_id=1,
+            model_info={
+                "model_type": "Verified Tree-Based Classifier",
+                "n_estimators": getattr(ps_bundle["model"], "max_iter", "N/A"),
+                "n_features": len(ps_bundle["features"]),
+                "dataset_pipeline": "Automated Fraud Screening Pipeline",
+            },
+            model_eval=None,
+            threshold=0.30,
+            dataset_filename="transfer_batch.csv",
+            selected_sections=REPORT_SECTIONS,
+            dataset_type_label="Automated Fraud Screening Pipeline",
         )
         self.assertTrue(pdf_bytes.startswith(b"%PDF-1."))
         self.assertIn(b"%%EOF", pdf_bytes[-256:])

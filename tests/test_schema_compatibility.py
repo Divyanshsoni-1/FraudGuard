@@ -198,10 +198,14 @@ class TestSchemaCompatibility(unittest.TestCase):
         self.assertEqual(sig_a, build_upload_signature("creditcard.csv", b"Time,Amount\n1,10\n"))
 
     def test_single_centralized_csv_uploader_in_app(self) -> None:
-        app_src = (BASE_DIR / "app.py").read_text(encoding="utf-8")
-        self.assertEqual(app_src.count("st.file_uploader("), 1)
-        self.assertNotIn("dq_csv_uploader", app_src)
-        self.assertIn("_get_active_dataset_context", app_src)
+        ui_files = [BASE_DIR / "app.py"]
+        ui_files.extend(sorted((BASE_DIR / "views").glob("*.py")))
+        ui_files.extend(sorted((BASE_DIR / "ui").glob("*.py")))
+        combined_src = "\n".join(p.read_text(encoding="utf-8") for p in ui_files)
+        self.assertEqual(combined_src.count("st.file_uploader("), 1)
+        self.assertNotIn("dq_csv_uploader", combined_src)
+        self.assertNotIn("pipeline_selector", combined_src)
+        self.assertIn("get_active_dataset_context", combined_src)
 
 
 if __name__ == "__main__":

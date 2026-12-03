@@ -1,0 +1,1 @@
+"""Public 8-page multipage views for FraudGuard."""
