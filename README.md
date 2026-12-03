@@ -188,3 +188,14 @@ After deploying to Community Cloud, verify:
 2. Single CSV uploader enforces configured limit (`25 MB` / `100,000` rows) and rejects malformed/oversized CSVs cleanly.
 3. Compatible 30-feature (`test_transactions.csv`) and 7-input (`test_paysim_transactions.csv`) schemas auto-route without user model selection, and unrelated CSVs (`dataset/WA_Fn-UseC_-Telco-Customer-Churn.csv`) run Universal Data Quality only.
 4. `Dashboard`, `Data Quality`, `Analytics`, `Transaction History` (Ephemeral notice), `Model Insights`, `Reports` (PDF + CSV downloads), and `Settings` (`Restricted Ephemeral Mode` + `Internal Engine Integrity: Verified`) all operate cleanly across independent visitor tabs without cross-session leakage.
+ ## 👨‍💻 Author
+
+**Divyansh Soni**
+
+B.Tech CSE (AI & DS) | JECRC University
+
+Creator and Developer of FraudGuard.
+
+- GitHub: [@Divyanshsoni-1](https://github.com/Divyanshsoni-1)
+- Project: [FraudGuard](https://github.com/Divyanshsoni-1/FraudGuard)
+- Live Demo: [fraudguard.streamlit.app](https://fraudguard.streamlit.app/)
